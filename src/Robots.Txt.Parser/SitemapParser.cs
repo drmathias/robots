@@ -156,17 +156,18 @@ public class SitemapParser
                 try
                 {
                     var lastModifiedString = node.Element(sitemapNamespace + "lastmod")?.Value;
-                    lastModified = lastModifiedString is not null ? DateTime.Parse(lastModifiedString) : null;
+                    lastModified = lastModifiedString is not null && DateTime.TryParse(lastModifiedString, out var parsedLastModified)
+                        ? parsedLastModified : null;
 
                     if (modifiedSince is not null && lastModified is not null && lastModified < modifiedSince) continue;
 
                     location = new Uri(node.Element(sitemapNamespace + "loc")!.Value);
                     var changeFrequencyString = node.Element(sitemapNamespace + "changefreq")?.Value;
                     var priorityString = node.Element(sitemapNamespace + "priority")?.Value;
-                    changeFrequency = changeFrequencyString is not null
-                        ? Enum.Parse<ChangeFrequency>(changeFrequencyString, ignoreCase: true)
-                        : null;
-                    priority = priorityString is not null ? decimal.Parse(priorityString) : null;
+                    changeFrequency = changeFrequencyString is not null && Enum.TryParse<ChangeFrequency>(changeFrequencyString, ignoreCase: true, out var parsedChangeFrequency)
+                        ? parsedChangeFrequency : null;
+                    priority = priorityString is not null && decimal.TryParse(priorityString, out var parsedPriority)
+                        ? parsedPriority : null;
                 }
                 catch (Exception e)
                 {
